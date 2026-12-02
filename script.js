@@ -432,7 +432,7 @@ const CERTIFICATES = [
 
     function normalizeRepo(r) {
       return {
-        id: r.id,
+        id: r.id, demo: r.homepage && /^https?:\/\//i.test(r.homepage) ? r.homepage : (r.has_pages ? 'https://' + GITHUB_USER + '.github.io/' + r.name + '/' : ''),
         name: String(r.name),
         url: r.html_url,                                   // always the CURRENT URL
         description: r.description ? String(r.description) : "",
@@ -446,7 +446,7 @@ const CERTIFICATES = [
 
     function signatureOf(repos) {
       return JSON.stringify(repos.map(function (r) {
-        return [r.id, r.name, r.url, r.description, r.language, r.updated, r.created, r.fork, r.archived];
+        return [r.id, r.name, r.url, r.demo, r.description, r.language, r.updated, r.created, r.fork, r.archived];
       }));
     }
 
@@ -513,13 +513,13 @@ const CERTIFICATES = [
       }
 
       var row = el("div", "btn-row");
-      var a = el("a", "btn btn-small btn-primary", "View on GitHub");
+      var a = el("a", "btn btn-small btn-primary", "Source Code");
       a.href = r.url;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.setAttribute("aria-label", "View " + r.name + " on GitHub");
       row.appendChild(a);
-      card.appendChild(row);
+      if (r.demo) { var demo = el('a', 'btn btn-small btn-ghost', 'Live Demo'); demo.href = r.demo; demo.target = '_blank'; demo.rel = 'noopener noreferrer'; row.appendChild(demo); } card.appendChild(row);
       return card;
     }
 
