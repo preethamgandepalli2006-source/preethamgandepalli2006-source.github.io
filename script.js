@@ -706,7 +706,7 @@ const CERTIFICATES = [
         var raw = await fetchAllRepos(false);
         var repos = raw.filter(isPublicRepo).map(normalizeRepo);
         var reported = await fetchReportedCount();
-        if (reported !== null && reported !== repos.length) {
+        if (reported !== null && reported !== raw.filter(isPublicRepo).length) {
           // The list and GitHub's own count disagree (GitHub's API caches for up to a minute or two).
           // Try once more, bypassing caches.
           try {
@@ -714,7 +714,7 @@ const CERTIFICATES = [
             repos = raw.filter(isPublicRepo).map(normalizeRepo);
           } catch (e) { /* keep the first result */ }
         }
-        var sig = signatureOf(repos);
+        repos = repos.filter(function (r) { return r.name.toLowerCase() !== GITHUB_USER.toLowerCase() + '.github.io'; }); var sig = signatureOf(repos);
         var first = state.repos === null;
         var changed = sig !== state.signature;
 
@@ -730,7 +730,7 @@ const CERTIFICATES = [
         updateCounts();
         updateAdditionalProjects();
         updateSyncLine();
-        if (reported !== null && reported !== repos.length) {
+        if (reported !== null && reported !== raw.filter(isPublicRepo).length) {
           noteEl.textContent = "GitHub reports " + reported + " public " + (reported === 1 ? "repository" : "repositories") +
             " but returned " + repos.length + " in its list. GitHub's API can lag by a few minutes, so this page shows exactly what GitHub returned.";
           noteEl.hidden = false;
